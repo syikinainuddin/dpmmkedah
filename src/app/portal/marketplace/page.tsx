@@ -1,0 +1,106 @@
+import Link from "next/link";
+import { listMarketplaceListings } from "@/modules/marketplace/queries";
+
+export const dynamic = "force-dynamic";
+
+export default async function MarketplacePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ type?: string; q?: string }>;
+}) {
+  const params = await searchParams;
+  const activeType =
+    params.type === "TAWARAN" || params.type === "MENCARI"
+      ? params.type
+      : undefined;
+
+  const listings = await listMarketplaceListings({
+    type: activeType,
+    q: params.q,
+  });
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 pb-24">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-[#002060]">Marketplace B2B</h1>
+          <p className="text-sm text-slate-600">
+            Ruang dagangan Tawaran &amp; Mencari eksklusif ahli DPMM Kedah.
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Link
+            href="/portal/marketplace"
+            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+              !activeType ? "bg-[#002060] text-white" : "bg-slate-100 text-slate-700"
+            }`}
+          >
+            Semua
+          </Link>
+          <Link
+            href="/portal/marketplace?type=TAWARAN"
+            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+              activeType === "TAWARAN"
+                ? "bg-[#002060] text-white"
+                : "bg-slate-100 text-slate-700"
+            }`}
+          >
+            Tawaran
+          </Link>
+          <Link
+            href="/portal/marketplace?type=MENCARI"
+            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+              activeType === "MENCARI"
+                ? "bg-[#DC2626] text-white"
+                : "bg-slate-100 text-slate-700"
+            }`}
+          >
+            Mencari
+          </Link>
+        </div>
+      </header>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        {listings.length === 0 ? (
+          <div className="col-span-full rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+            Tiada iklan aktif buat masa ini.
+          </div>
+        ) : (
+          listings.map((item) => (
+            <article
+              key={item.id}
+              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      item.listingType === "TAWARAN"
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-rose-50 text-[#DC2626]"
+                    }`}
+                  >
+                    {item.listingType}
+                  </span>
+                  <span className="text-xs text-slate-500">{item.category}</span>
+                </div>
+                <h2 className="font-semibold text-slate-900">{item.title}</h2>
+                <p className="line-clamp-3 text-sm text-slate-600">
+                  {item.description}
+                </p>
+              </div>
+              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
+                <span>{item.location || "Kedah"}</span>
+                {item.priceRm && (
+                  <span className="font-semibold text-[#002060]">
+                    RM {Number(item.priceRm).toLocaleString("en-MY", { minimumFractionDigits: 2 })}
+                  </span>
+                )}
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
