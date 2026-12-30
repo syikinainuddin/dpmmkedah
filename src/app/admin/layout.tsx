@@ -1,53 +1,39 @@
 import Link from "next/link";
-import { DPMM_LOGO_DATA_URI } from "@/lib/logo";
-import { requireRole } from "@/modules/auth/dal";
-import { ROLE_LABEL, STAFF_ROLES } from "@/modules/auth/roles";
-import { SignOutButton } from "@/modules/auth/sign-out-button";
+import type { ReactNode } from "react";
 
-export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireRole(STAFF_ROLES);
+const navItems = [
+  { href: "/admin", label: "Dashboard" },
+  { href: "/admin/members", label: "Ahli" },
+  { href: "/admin/invoices", label: "Invois" },
+  { href: "/admin/notifications", label: "Notifikasi" },
+  { href: "/admin/marketplace", label: "Marketplace" },
+  { href: "/admin/buletin", label: "Buletin" },
+  { href: "/admin/direktori", label: "Direktori" },
+  { href: "/admin/account", label: "Akaun" },
+];
 
+export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh">
-      <header className="border-b-4 border-accent bg-primary text-cream print:hidden">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4">
-          <Link href="/admin" className="flex items-center gap-3">
-            <img
-            src={DPMM_LOGO_DATA_URI}
-            alt="Dewan Perniagaan Melayu Malaysia (DPMM) Putrajaya"
-            width={44}
-            height={44}
-            className="h-11 w-11 shrink-0 rounded-full bg-cream object-contain p-1"
-          />
-            <div className="leading-tight">
-              <span className="block font-display text-xl font-semibold tracking-tight">
-                DPMM Putrajaya
-              </span>
-              <span className="block text-xs font-medium text-cream/70">
-                Dewan Perniagaan Melayu Malaysia
-              </span>
-            </div>
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-[#002060] text-white">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+          <Link href="/admin" className="text-base font-bold tracking-tight">
+            DPMM Admin
           </Link>
-
-          <nav aria-label="Admin" className="flex gap-5 text-sm font-semibold">
-            <Link href="/admin" className="hover:underline">Dashboard</Link>
-            <Link href="/admin/members" className="hover:underline">Members</Link>
-            <Link href="/admin/invoices" className="hover:underline">Invoices</Link>
-            <Link href="/admin/notifications" className="hover:underline">Renewals</Link>
-            <Link href="/admin/account" className="hover:underline">Account</Link>
+          <nav className="flex flex-wrap items-center gap-1 sm:gap-2">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="rounded-md px-3 py-1.5 text-sm font-medium text-white/90 transition hover:bg-white/10 hover:text-white"
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
-
-          <div className="ml-auto flex items-center gap-4">
-            <p className="text-right text-sm leading-tight text-cream/80">
-              <span className="block">{user.email}</span>
-              <span className="block text-xs">{ROLE_LABEL[user.role]}</span>
-            </p>
-            <SignOutButton />
-          </div>
         </div>
       </header>
-
-      <main className="mx-auto max-w-5xl px-6 py-10 print:max-w-none print:p-0">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">{children}</main>
     </div>
   );
 }
