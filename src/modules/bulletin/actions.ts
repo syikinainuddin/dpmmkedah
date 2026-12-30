@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { bulletinPosts, bulletinComments } from "@/db/schema-ecosystem";
 import { createBulletinSchema, createCommentSchema } from "./validation";
 
@@ -19,7 +19,7 @@ export async function createBulletinPost(authorId: string, formData: FormData) {
     return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Data tidak sah" };
   }
 
-  const [post] = await db
+  const [post] = await getDb()
     .insert(bulletinPosts)
     .values({
       authorId,
@@ -47,7 +47,7 @@ export async function addBulletinComment(memberId: string, formData: FormData) {
     return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Komen tidak sah" };
   }
 
-  const [comment] = await db
+  const [comment] = await getDb()
     .insert(bulletinComments)
     .values({
       postId: parsed.data.postId,

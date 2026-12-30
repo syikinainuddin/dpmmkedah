@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { marketplaceListings, marketplaceInquiries } from "@/db/schema-ecosystem";
 import { createListingSchema, createInquirySchema } from "./validation";
 
@@ -23,7 +23,7 @@ export async function createMarketplaceListing(
     return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Data tidak sah" };
   }
 
-  const [created] = await db
+  const [created] = await getDb()
     .insert(marketplaceListings)
     .values({
       memberId,
@@ -41,7 +41,7 @@ export async function createMarketplaceListing(
 }
 
 export async function closeMarketplaceListing(listingId: string) {
-  await db
+  await getDb()
     .update(marketplaceListings)
     .set({ status: "CLOSED", updatedAt: new Date() })
     .where(eq(marketplaceListings.id, listingId));
@@ -63,7 +63,7 @@ export async function submitMarketplaceInquiry(
     return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Mesej tidak sah" };
   }
 
-  const [inquiry] = await db
+  const [inquiry] = await getDb()
     .insert(marketplaceInquiries)
     .values({
       listingId: parsed.data.listingId,

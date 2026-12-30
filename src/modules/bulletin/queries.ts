@@ -1,5 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { bulletinPosts, bulletinComments } from "@/db/schema-ecosystem";
 
 export async function listBulletinPosts(category?: "PENGUMUMAN" | "ACARA") {
@@ -8,7 +8,7 @@ export async function listBulletinPosts(category?: "PENGUMUMAN" | "ACARA") {
     conditions.push(eq(bulletinPosts.category, category));
   }
 
-  return db
+  return getDb()
     .select()
     .from(bulletinPosts)
     .where(and(...conditions))
@@ -17,7 +17,7 @@ export async function listBulletinPosts(category?: "PENGUMUMAN" | "ACARA") {
 }
 
 export async function listBulletinComments(postId: string) {
-  return db
+  return getDb()
     .select()
     .from(bulletinComments)
     .where(eq(bulletinComments.postId, postId))

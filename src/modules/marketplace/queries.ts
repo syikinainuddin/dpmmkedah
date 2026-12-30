@@ -1,5 +1,5 @@
 import { and, desc, eq, ilike, or } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { marketplaceListings, marketplaceInquiries } from "@/db/schema-ecosystem";
 
 export async function listMarketplaceListings(opts?: {
@@ -22,7 +22,7 @@ export async function listMarketplaceListings(opts?: {
     );
   }
 
-  return db
+  return getDb()
     .select()
     .from(marketplaceListings)
     .where(and(...conditions))
@@ -31,7 +31,7 @@ export async function listMarketplaceListings(opts?: {
 }
 
 export async function getListingInquiries(listingId: string) {
-  return db
+  return getDb()
     .select()
     .from(marketplaceInquiries)
     .where(eq(marketplaceInquiries.listingId, listingId))

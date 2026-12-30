@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireUser } from "@/modules/auth/dal";
 import { listBulletinPosts } from "@/modules/bulletin/queries";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +9,7 @@ export default async function BuletinPage({
 }: {
   searchParams: Promise<{ category?: string }>;
 }) {
+  await requireUser("/portal/buletin");
   const params = await searchParams;
   const activeCat =
     params.category === "PENGUMUMAN" || params.category === "ACARA"

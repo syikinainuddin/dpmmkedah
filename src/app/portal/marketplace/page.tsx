@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireUser } from "@/modules/auth/dal";
 import { listMarketplaceListings } from "@/modules/marketplace/queries";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +9,7 @@ export default async function MarketplacePage({
 }: {
   searchParams: Promise<{ type?: string; q?: string }>;
 }) {
+  await requireUser("/portal/marketplace");
   const params = await searchParams;
   const activeType =
     params.type === "TAWARAN" || params.type === "MENCARI"
