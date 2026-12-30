@@ -20,7 +20,7 @@ export async function createMarketplaceListing(
   });
 
   if (!parsed.success) {
-    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Data tidak sah" };
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
 
   const [created] = await getDb()
@@ -60,7 +60,7 @@ export async function submitMarketplaceInquiry(
   });
 
   if (!parsed.success) {
-    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Mesej tidak sah" };
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Invalid message." };
   }
 
   const [inquiry] = await getDb()

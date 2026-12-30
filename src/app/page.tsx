@@ -3,6 +3,7 @@ import { asc } from "drizzle-orm";
 import { DPMM_LOGO_DATA_URI } from "@/lib/logo";
 import { getDb } from "@/db";
 import { membershipTypes } from "@/db/schema";
+import { englishLookupLabel } from "@/lib/english-labels";
 import { formatRM } from "@/lib/money";
 
 // Always read fresh data from the database
@@ -101,7 +102,7 @@ export default async function HomePage() {
                       <th scope="row" className="px-5 py-4 font-semibold text-primary">
                         {type.fasal}
                       </th>
-                      <td className="px-5 py-4">{type.category}</td>
+                      <td className="px-5 py-4">{englishLookupLabel(type.category)}</td>
                       <td className="px-5 py-4 text-right tabular-nums">
                         {formatRM(type.registrationFee)}
                       </td>

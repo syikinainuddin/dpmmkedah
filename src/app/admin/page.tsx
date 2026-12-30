@@ -3,47 +3,47 @@ import Link from "next/link";
 const ecosystemCards = [
   {
     title: "Marketplace",
-    description: "Urus penyenaraian produk dan perkhidmatan ahli.",
+    description: "Manage member product and service listings.",
     href: "/admin/marketplace",
     portalHref: "/portal/marketplace",
     cta: "Buka Marketplace",
   },
   {
     title: "Buletin",
-    description: "Terbitkan pengumuman, berita dan hebahan dewan.",
+    description: "Publish chamber announcements, news and updates.",
     href: "/admin/buletin",
     portalHref: "/portal/buletin",
-    cta: "Buka Buletin",
+    cta: "Open bulletin",
   },
   {
-    title: "Direktori Ahli",
-    description: "Carian syarikat, profil perniagaan dan rangkaian ahli.",
+    title: "Member directory",
+    description: "Search companies, business profiles and member connections.",
     href: "/admin/direktori",
     portalHref: "/portal/direktori",
-    cta: "Buka Direktori",
+    cta: "Open directory",
   },
 ];
 
 const coreCards = [
-  { title: "Ahli", href: "/admin/members", description: "Pengurusan keahlian & profil" },
-  { title: "Invois", href: "/admin/invoices", description: "Bil, bayaran & resit" },
-  { title: "Notifikasi", href: "/admin/notifications", description: "Emel automatik & peringatan" },
+  { title: "Members", href: "/admin/members", description: "Membership and profile management" },
+  { title: "Invoices", href: "/admin/invoices", description: "Bills, payments and receipts" },
+  { title: "Notifications", href: "/admin/notifications", description: "Automated emails and reminders" },
 ];
 
 export default async function AdminDashboardPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-[#002060]">Dashboard Utama</h1>
+        <h1 className="text-2xl font-bold text-[#002060]">Main dashboard</h1>
         <p className="mt-1 text-sm text-slate-600">
-          Pusat kawalan keahlian, kewangan dan ekosistem DPMM.
+          DPMM's control center for membership, finance and ecosystem services.
         </p>
       </div>
 
       {/* Core Modules */}
       <section className="space-y-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-          Teras
+          Core
         </h2>
         <div className="grid gap-4 sm:grid-cols-3">
           {coreCards.map((card) => (
@@ -62,7 +62,7 @@ export default async function AdminDashboardPage() {
       {/* Ecosystem Modules */}
       <section className="space-y-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-          Ekosistem
+          Ecosystem
         </h2>
         <div className="grid gap-4 sm:grid-cols-3">
           {ecosystemCards.map((card) => (
@@ -85,7 +85,7 @@ export default async function AdminDashboardPage() {
                   href={card.portalHref}
                   className="text-xs font-medium text-[#DC2626] hover:underline"
                 >
-                  Lihat Portal →
+                  View portal →
                 </Link>
               </div>
             </div>

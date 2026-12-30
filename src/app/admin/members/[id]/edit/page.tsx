@@ -5,6 +5,7 @@ import { MEMBER_WRITE_ROLES } from "@/modules/members/permissions";
 import { getMember, getMemberOptions } from "@/modules/members/queries";
 import { STATUS_LABEL } from "@/modules/members/status-badge";
 import { MEMBER_STATUSES } from "@/modules/members/validation";
+import { englishLookupLabel } from "@/lib/english-labels";
 import { EditForm } from "./edit-form";
 
 export const metadata: Metadata = { title: "Edit member" };
@@ -49,9 +50,9 @@ export default async function EditMemberPage({ params }: { params: Promise<{ id:
         }}
         options={{
           statuses: MEMBER_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] })),
-          types: options.types.map((t) => ({ value: String(t.id), label: `${t.fasal}: ${t.category}` })),
-          sectors: options.sectors.map((s) => ({ value: String(s.id), label: s.name })),
-          businessTypes: options.businessTypes.map((b) => ({ value: String(b.id), label: b.name })),
+          types: options.types.map((t) => ({ value: String(t.id), label: `${t.fasal}: ${englishLookupLabel(t.category)}` })),
+          sectors: options.sectors.map((s) => ({ value: String(s.id), label: englishLookupLabel(s.name) })),
+          businessTypes: options.businessTypes.map((b) => ({ value: String(b.id), label: englishLookupLabel(b.name) })),
           introducers: options.introducers.map((i) => ({ value: String(i.id), label: i.name })),
         }}
       />

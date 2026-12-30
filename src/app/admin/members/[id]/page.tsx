@@ -11,6 +11,7 @@ import { todayInMalaysia } from "@/lib/normalize";
 import { TYPE_LABEL, type InvoiceType } from "@/modules/billing/validation";
 import { getMember } from "@/modules/members/queries";
 import { StatusBadge } from "@/modules/members/status-badge";
+import { englishLookupLabel } from "@/lib/english-labels";
 
 export const metadata: Metadata = { title: "Member" };
 export const dynamic = "force-dynamic";
@@ -95,7 +96,7 @@ export default async function MemberPage({
       </Card>
 
       <Card title="Membership">
-        <Row label="Type">{`${typeFasal}: ${typeCategory}`}</Row>
+        <Row label="Type">{`${typeFasal}: ${englishLookupLabel(typeCategory)}`}</Row>
         <Row label="Joined">{m.joinedDate}</Row>
         <Row label="Paid until">{m.expiryDate ? (m.expiryDate < today ? `${m.expiryDate} (ended)` : m.expiryDate) : null}</Row>
         <Row label="Previous number">{m.legacyMembershipNo}</Row>
@@ -109,7 +110,7 @@ export default async function MemberPage({
           {icHidden && m.icNo && <span className="ml-2 text-sm text-primary-deep/60">(hidden for your role)</span>}
         </Row>
         <Row label="SSM / registration no.">{m.ssmNo}</Row>
-        <Row label="Business sector">{sectorName}</Row>
+        <Row label="Business sector">{sectorName ? englishLookupLabel(sectorName) : null}</Row>
         <Row label="Business type">{businessTypeName}</Row>
       </Card>
 

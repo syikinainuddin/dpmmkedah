@@ -5,6 +5,7 @@ import { DPMM_LOGO_DATA_URI } from "@/lib/logo";
 import { SignOutButton } from "@/modules/auth/sign-out-button";
 import { InvoiceStatusBadge } from "@/modules/billing/invoice-status-badge";
 import { getPortalMemberData } from "@/modules/portal/queries";
+import { englishLookupLabel } from "@/lib/english-labels";
 import { ProfilePhotoForm } from "./profile-photo-form";
 
 export const metadata: Metadata = { title: "Member portal" };
@@ -54,7 +55,7 @@ export default async function PortalPage() {
                 <h2 className="font-display text-2xl font-semibold text-primary">{data.member.fullName}</h2>
                 {data.member.companyName && <p className="mt-1">{data.member.companyName}</p>}
                 <p className="mt-2 text-sm text-primary-deep/75">
-                  {data.member.membershipNo} · {data.member.fasal} {data.member.category}
+                  {data.member.membershipNo} · {data.member.fasal} {englishLookupLabel(data.member.category)}
                 </p>
                 <ProfilePhotoForm initialPhotoUrl={data.member.photoUrl} fullName={data.member.fullName} />
               </div>
@@ -70,7 +71,9 @@ export default async function PortalPage() {
                 <PortalRow label="Phone">{data.member.phone}</PortalRow>
                 <PortalRow label="Member since">{data.member.memberSince}</PortalRow>
                 <PortalRow label="Expiry date">{data.member.expiryDate}</PortalRow>
-                <PortalRow label="Business sector">{data.member.businessSector}</PortalRow>
+                <PortalRow label="Business sector">
+                  {data.member.businessSector ? englishLookupLabel(data.member.businessSector) : null}
+                </PortalRow>
                 <PortalRow label="Business type">{data.member.businessType}</PortalRow>
                 <PortalRow label="Mailing address">{data.member.mailingAddress}</PortalRow>
                 <PortalRow label="Registered address">{data.member.registeredAddress}</PortalRow>

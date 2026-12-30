@@ -16,7 +16,7 @@ export async function createBulletinPost(authorId: string, formData: FormData) {
   });
 
   if (!parsed.success) {
-    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Data tidak sah" };
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
 
   const [post] = await getDb()
@@ -44,7 +44,7 @@ export async function addBulletinComment(memberId: string, formData: FormData) {
   });
 
   if (!parsed.success) {
-    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Komen tidak sah" };
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Invalid comment." };
   }
 
   const [comment] = await getDb()

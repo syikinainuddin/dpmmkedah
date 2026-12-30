@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/modules/auth/dal";
 import { listBulletinPosts } from "@/modules/bulletin/queries";
+import { englishLookupLabel } from "@/lib/english-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -22,9 +23,9 @@ export default async function BuletinPage({
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 pb-24">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#002060]">Papan Buletin</h1>
+          <h1 className="text-2xl font-bold text-[#002060]">Bulletin board</h1>
           <p className="text-sm text-slate-600">
-            Pengumuman rasmi dan jemputan acara DPMM Kedah.
+            Official announcements and event invitations from DPMM Kedah.
           </p>
         </div>
         <div className="flex gap-2">
@@ -34,7 +35,7 @@ export default async function BuletinPage({
               !activeCat ? "bg-[#002060] text-white" : "bg-slate-100 text-slate-700"
             }`}
           >
-            Semua
+            All
           </Link>
           <Link
             href="/portal/buletin?category=PENGUMUMAN"
@@ -44,7 +45,7 @@ export default async function BuletinPage({
                 : "bg-slate-100 text-slate-700"
             }`}
           >
-            Pengumuman
+            Announcements
           </Link>
           <Link
             href="/portal/buletin?category=ACARA"
@@ -54,7 +55,7 @@ export default async function BuletinPage({
                 : "bg-slate-100 text-slate-700"
             }`}
           >
-            Acara
+            Events
           </Link>
         </div>
       </header>
@@ -62,7 +63,7 @@ export default async function BuletinPage({
       <div className="space-y-4">
         {posts.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-            Tiada hebahan rasmi buat masa ini.
+            No official updates at the moment.
           </div>
         ) : (
           posts.map((post) => (
@@ -78,11 +79,11 @@ export default async function BuletinPage({
                       : "bg-slate-100 text-[#002060]"
                   }`}
                 >
-                  {post.category}
+                  {englishLookupLabel(post.category)}
                 </span>
                 {post.isPinned && (
                   <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
-                    Disemat
+                    Pinned
                   </span>
                 )}
               </div>
@@ -94,13 +95,13 @@ export default async function BuletinPage({
                 <div className="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
                   {post.eventDate && (
                     <div>
-                      <strong>Tarikh:</strong>{" "}
-                      {new Date(post.eventDate).toLocaleString("ms-MY")}
+                      <strong>Date:</strong>{" "}
+                      {new Date(post.eventDate).toLocaleString("en-MY")}
                     </div>
                   )}
                   {post.eventLocation && (
                     <div>
-                      <strong>Lokasi:</strong> {post.eventLocation}
+                      <strong>Location:</strong> {post.eventLocation}
                     </div>
                   )}
                 </div>

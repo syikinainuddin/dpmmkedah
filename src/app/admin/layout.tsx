@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 
 const navItems = [
   { href: "/admin", label: "Dashboard" },
-  { href: "/admin/members", label: "Ahli" },
-  { href: "/admin/invoices", label: "Invois" },
-  { href: "/admin/notifications", label: "Notifikasi" },
+  { href: "/admin/members", label: "Members" },
+  { href: "/admin/invoices", label: "Invoices" },
+  { href: "/admin/notifications", label: "Notifications" },
   { href: "/admin/marketplace", label: "Marketplace" },
-  { href: "/admin/buletin", label: "Buletin" },
-  { href: "/admin/direktori", label: "Direktori" },
-  { href: "/admin/account", label: "Akaun" },
+  { href: "/admin/buletin", label: "Bulletin" },
+  { href: "/admin/direktori", label: "Directory" },
+  { href: "/admin/account", label: "Account" },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

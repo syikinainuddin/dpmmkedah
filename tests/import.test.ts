@@ -1,4 +1,4 @@
-import { normalizePhone, normalizeIc, parseJoinedDate, clean } from "../scripts/import/transform";
+import { CANONICAL_SECTORS, normalizePhone, normalizeIc, parseJoinedDate, clean } from "../scripts/import/transform";
 let fail = 0;
 const eq = (name: string, got: unknown, want: unknown) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) fail++; console.log(ok ? "ok  " : "FAIL", name, ok ? "" : `got ${JSON.stringify(got)} want ${JSON.stringify(want)}`); };
 eq("mobile dashed",        normalizePhone("012-3456789").value, "+60123456789");
@@ -23,5 +23,16 @@ eq("date d/m/y",           parseJoinedDate("9/7/2025"), "2025-07-09");
 eq("date impossible",      parseJoinedDate("2026-02-31"), null);
 eq("date Date object",     parseJoinedDate(new Date("2010-05-06T00:00:00Z")), "2010-05-06");
 eq("clean whitespace",     clean("  A   B \n C "), "A B C");
+eq("business sectors use English labels", CANONICAL_SECTORS, [
+  "PROFESSIONAL SERVICES",
+  "TRADE AND RETAIL",
+  "INFRASTRUCTURE AND DEVELOPMENT",
+  "LIFESTYLE AND CREATIVE",
+  "TECHNOLOGY AND DIGITAL",
+  "LOGISTICS AND MOBILITY",
+  "ENERGY",
+  "COMMODITIES AND AGRICULTURE",
+  "HALAL",
+]);
 console.log(fail ? `\n${fail} FAILED` : "\nall unit checks passed");
 process.exit(fail ? 1 : 0);
