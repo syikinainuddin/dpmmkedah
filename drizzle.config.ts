@@ -6,7 +6,7 @@ config({ path: ".env.local" });
 
 export default defineConfig({
   dialect: "postgresql",
-  schema: "./src/db/schema.ts",
+  schema: ["./src/db/schema.ts", "./src/db/schema-ecosystem.ts"],
   out: "./drizzle",
   dbCredentials: {
     // Tooling uses the DIRECT connection (host without "-pooler")
