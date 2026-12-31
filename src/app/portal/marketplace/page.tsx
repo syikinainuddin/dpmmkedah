@@ -68,6 +68,25 @@ export default async function MarketplacePage({
         </div>
       </header>
 
+      <form className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-3">
+        <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
+          Search interests, topics or keywords
+          <input name="q" defaultValue={params.q} placeholder="e.g. catering, technology, logistics" className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2.5 text-base" />
+        </label>
+        <label className="text-sm font-semibold text-slate-700">
+          Listing type
+          <select name="type" defaultValue={activeType ?? ""} className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2.5 text-base">
+            <option value="">All</option>
+            <option value="TAWARAN">Offers</option>
+            <option value="MENCARI">Requests</option>
+          </select>
+        </label>
+        <div className="flex items-end gap-2 sm:col-span-3">
+          <button type="submit" className="min-h-11 rounded-md bg-[#002060] px-4 py-2 text-sm font-semibold text-white">Search marketplace</button>
+          <Link href="/portal/marketplace" className="inline-flex min-h-11 items-center justify-center rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700">Reset</Link>
+        </div>
+      </form>
+
       {canPostMarketplace(user.role) ? <ListingForm /> : (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
           Your account is not allowed to publish marketplace listings.
@@ -109,6 +128,9 @@ export default async function MarketplacePage({
                 <p className="line-clamp-3 text-sm text-slate-600">
                   {item.description}
                 </p>
+                {item.topics && (
+                  <p className="text-xs font-medium text-[#002060]">Topics: {item.topics}</p>
+                )}
               </div>
               <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
                 <span>{item.location || "Kedah"}</span>

@@ -42,6 +42,11 @@ export function ListingForm() {
       </label>
 
       <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
+        Interests or topics (comma-separated)
+        <input name="topics" maxLength={300} placeholder="e.g. halal food, catering, SME technology" className={inputClass} />
+      </label>
+
+      <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
         Description
         <textarea name="description" required minLength={10} maxLength={2000} rows={4} className={inputClass} />
       </label>

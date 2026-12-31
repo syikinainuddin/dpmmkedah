@@ -13,6 +13,7 @@ export const createListingSchema = z.object({
     }),
   location: z.string().trim().max(100).optional().nullable(),
   description: z.string().trim().min(10, "Description must be at least 10 characters.").max(2000),
+  topics: z.string().trim().max(300).optional().nullable(),
 });
 
 export const createInquirySchema = z.object({

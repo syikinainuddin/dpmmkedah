@@ -18,6 +18,8 @@ export async function listMarketplaceListings(opts?: {
         ilike(marketplaceListings.title, pattern),
         ilike(marketplaceListings.category, pattern),
         ilike(marketplaceListings.description, pattern),
+        ilike(marketplaceListings.location, pattern),
+        ilike(marketplaceListings.topics, pattern),
       )!,
     );
   }

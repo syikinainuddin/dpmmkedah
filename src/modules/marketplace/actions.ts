@@ -29,6 +29,7 @@ export async function createMarketplaceListing(_previousState: unknown, formData
     priceRm: formData.get("priceRm"),
     location: formData.get("location"),
     description: formData.get("description"),
+    topics: formData.get("topics"),
   });
 
   if (!parsed.success) {
@@ -65,6 +66,7 @@ export async function createMarketplaceListing(_previousState: unknown, formData
       priceRm: parsed.data.priceRm,
       location: parsed.data.location ?? null,
       description: parsed.data.description,
+      topics: parsed.data.topics ?? "",
     })
     .returning();
 

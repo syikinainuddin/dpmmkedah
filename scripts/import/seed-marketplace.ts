@@ -15,6 +15,7 @@ const samples = [
     priceRm: "2500.00",
     location: "Alor Setar, Kedah",
     description: "Corporate catering for meetings, seminars and private functions.",
+    topics: "catering, halal food, corporate events, meetings",
     imageUrl: "/marketplace-sample-catering.svg",
   },
   {
@@ -24,6 +25,7 @@ const samples = [
     priceRm: "5000.00",
     location: "Kedah",
     description: "Custom business websites and mobile applications for SMEs.",
+    topics: "technology, websites, mobile apps, software, digital transformation",
     imageUrl: "/marketplace-sample-technology.svg",
   },
   {
@@ -33,6 +35,7 @@ const samples = [
     priceRm: null,
     location: "Sungai Petani",
     description: "Seeking competitive bulk pricing for stationery and office supplies.",
+    topics: "office supplies, stationery, procurement, wholesale",
     imageUrl: "/marketplace-sample-office.svg",
   },
   {
@@ -42,6 +45,7 @@ const samples = [
     priceRm: "1200.00",
     location: "Pendang",
     description: "Tent, table, chair and sound system rentals for community events.",
+    topics: "events, tent rental, chairs, tables, sound system",
     imageUrl: "/marketplace-sample-events.svg",
   },
   {
@@ -51,6 +55,7 @@ const samples = [
     priceRm: null,
     location: "Seluruh Kedah",
     description: "Looking for a reliable delivery partner for regular local routes.",
+    topics: "logistics, delivery, transport, Kedah routes",
     imageUrl: "/marketplace-sample-logistics.svg",
   },
   {
@@ -60,6 +65,7 @@ const samples = [
     priceRm: "1800.00",
     location: "Alor Setar",
     description: "Leadership, customer service and workplace safety training programs.",
+    topics: "training, leadership, customer service, workplace safety",
     imageUrl: "/marketplace-sample-training.svg",
   },
 ] as const;
@@ -70,6 +76,7 @@ async function main() {
   await sql`ALTER TABLE marketplace_listings ADD COLUMN IF NOT EXISTS image_url text`;
   await sql`ALTER TABLE marketplace_listings ALTER COLUMN member_id DROP NOT NULL`;
   await sql`ALTER TABLE marketplace_listings ADD COLUMN IF NOT EXISTS author_user_id uuid REFERENCES users(id) ON DELETE SET NULL`;
+  await sql`ALTER TABLE marketplace_listings ADD COLUMN IF NOT EXISTS topics text NOT NULL DEFAULT ''`;
   await sql`CREATE TABLE IF NOT EXISTS marketplace_listing_images (
     listing_id uuid PRIMARY KEY REFERENCES marketplace_listings(id) ON DELETE CASCADE,
     content_type text NOT NULL,
@@ -99,9 +106,10 @@ async function main() {
 
     if (existing) {
       const imageUrl = "imageUrl" in sample ? sample.imageUrl : null;
+      const topics = "topics" in sample ? sample.topics : "";
       if (imageUrl) {
         await db.update(marketplaceListings)
-          .set({ imageUrl })
+          .set({ imageUrl, topics })
           .where(eq(marketplaceListings.id, existing.id));
       }
       skipped += 1;
@@ -116,6 +124,7 @@ async function main() {
       priceRm: sample.priceRm,
       location: sample.location,
       description: sample.description,
+      topics: "topics" in sample ? sample.topics : "",
       imageUrl: "imageUrl" in sample ? sample.imageUrl : null,
       status: "ACTIVE",
     });

@@ -75,6 +75,7 @@ export const marketplaceListings = pgTable(
     priceRm: numeric("price_rm", { precision: 12, scale: 2 }),
     location: text("location"),
     description: text("description").notNull(),
+    topics: text("topics").notNull().default(""),
     imageUrl: text("image_url"),
     status: text("status").notNull().default("ACTIVE"), // 'ACTIVE' | 'CLOSED' | 'REMOVED'
     createdAt: timestamp("created_at", { withTimezone: true })
