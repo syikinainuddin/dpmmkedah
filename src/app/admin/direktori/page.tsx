@@ -23,10 +23,8 @@ export default async function AdminDirektoriPage({
     <div className="mx-auto max-w-4xl space-y-5">
       <header className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#002060]">Member business directory</h1>
-          <p className="text-sm text-slate-600">
-            Manage company profile visibility in the public and member directory.
-          </p>
+          <h1 className="text-2xl font-bold text-[#002060]">Member directory</h1>
+          <p className="text-sm text-slate-600">Search active DPMM members and contact business partners.</p>
         </div>
         <Link
           href="/portal/direktori"
@@ -42,11 +40,11 @@ export default async function AdminDirektoriPage({
         </label>
         <label className="text-sm font-semibold text-slate-700">
           Business sector
-          <input name="sector" defaultValue={params.sector} placeholder="Sector" className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2.5 text-base" />
+          <input name="sector" defaultValue={params.sector} placeholder="e.g. Construction" className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2.5 text-base" />
         </label>
         <label className="text-sm font-semibold text-slate-700">
           Business type
-          <input name="type" defaultValue={params.type} placeholder="Business type" className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2.5 text-base" />
+          <input name="type" defaultValue={params.type} placeholder="e.g. Contractor" className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2.5 text-base" />
         </label>
         <label className="text-sm font-semibold text-slate-700 sm:col-span-2 lg:col-span-3">
           Location
