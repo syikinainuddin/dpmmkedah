@@ -5,7 +5,7 @@ import { englishLookupLabel } from "@/lib/english-labels";
 
 export const dynamic = "force-dynamic";
 
-export default async function BuletinPage({
+export default async function BulletinPage({
   searchParams,
 }: {
   searchParams: Promise<{ category?: string }>;

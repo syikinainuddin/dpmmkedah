@@ -4,7 +4,7 @@ import { listAllBulletinPosts } from "@/modules/bulletin/queries";
 import { canPostBulletin } from "@/modules/bulletin/permissions";
 import { BulletinForm } from "./bulletin-form";
 
-export default async function AdminBuletinPage() {
+export default async function AdminBulletinPage() {
   const user = await requireRole(["admin", "secretariat", "treasurer"], "/admin/buletin");
   const posts = await listAllBulletinPosts();
 

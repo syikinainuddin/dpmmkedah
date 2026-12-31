@@ -5,7 +5,7 @@ import { toWhatsappUrl } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminDirektoriPage({
+export default async function AdminDirectoryPage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; sector?: string; type?: string; location?: string }>;
