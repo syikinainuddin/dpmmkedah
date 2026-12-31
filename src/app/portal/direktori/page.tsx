@@ -10,12 +10,19 @@ export const dynamic = "force-dynamic";
 export default async function PortalDirectoryPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; sector?: string; type?: string; location?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    sector?: string;
+    type?: string;
+    location?: string;
+    saved?: string;
+  }>;
 }) {
   const { memberId } = await requireServiceAccess("/portal/direktori");
   const [settings] = memberId
     ? await getSql()(
-        `SELECT directory_show_email, directory_show_phone, directory_show_address FROM members WHERE id = $1`,
+        `SELECT directory_show_email, directory_show_phone, directory_show_address, website_url
+         FROM members WHERE id = $1`,
         [memberId],
       )
     : [];
@@ -34,10 +41,30 @@ export default async function PortalDirectoryPage({
         <p className="mt-1 text-sm text-slate-600">Search active DPMM members and contact business partners.</p>
       </header>
 
+      {params.saved === "1" && (
+        <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+          Your directory entry has been saved.
+        </p>
+      )}
+
       {settings && (
         <form action={saveDirectorySettings} className="rounded-xl border border-slate-200 bg-white p-4">
           <h2 className="font-semibold text-slate-900">My directory entry</h2>
-          <p className="text-sm text-slate-600">Choose which of your contact details other members can see.</p>
+          <p className="text-sm text-slate-600">Choose which contact details other members can see and add your website.</p>
+          <label className="mt-3 block text-sm font-semibold text-slate-700">
+            Website address
+            <input
+              name="websiteUrl"
+              type="url"
+              maxLength={2048}
+              defaultValue={settings.website_url ?? ""}
+              placeholder="https://example.com"
+              className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2.5 text-base"
+            />
+            <span className="mt-1 block text-xs font-normal text-slate-500">
+              Include https://. Other members will open this link in a new tab.
+            </span>
+          </label>
           <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
             {([
               ["showEmail", "Email", settings.directory_show_email],
@@ -100,6 +127,17 @@ export default async function PortalDirectoryPage({
                   )}
                   {whatsapp && (
                     <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white">WhatsApp</a>
+                  )}
+                  {member.websiteUrl && (
+                    <a
+                      href={member.websiteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Visit ${member.companyName || member.fullName}'s website (opens in a new tab)`}
+                      className="inline-flex min-h-11 items-center justify-center rounded-md bg-[#002060] px-3 py-2 text-sm font-semibold text-white"
+                    >
+                      Visit website
+                    </a>
                   )}
                 </div>
               </article>
