@@ -24,6 +24,7 @@ const samples = [
     priceRm: "5000.00",
     location: "Kedah",
     description: "Custom business websites and mobile applications for SMEs.",
+    imageUrl: "/marketplace-sample-technology.svg",
   },
   {
     listingType: "MENCARI",
@@ -32,6 +33,7 @@ const samples = [
     priceRm: null,
     location: "Sungai Petani",
     description: "Seeking competitive bulk pricing for stationery and office supplies.",
+    imageUrl: "/marketplace-sample-office.svg",
   },
   {
     listingType: "TAWARAN",
@@ -40,6 +42,7 @@ const samples = [
     priceRm: "1200.00",
     location: "Pendang",
     description: "Tent, table, chair and sound system rentals for community events.",
+    imageUrl: "/marketplace-sample-events.svg",
   },
   {
     listingType: "MENCARI",
@@ -48,6 +51,7 @@ const samples = [
     priceRm: null,
     location: "Seluruh Kedah",
     description: "Looking for a reliable delivery partner for regular local routes.",
+    imageUrl: "/marketplace-sample-logistics.svg",
   },
   {
     listingType: "TAWARAN",
@@ -56,6 +60,7 @@ const samples = [
     priceRm: "1800.00",
     location: "Alor Setar",
     description: "Leadership, customer service and workplace safety training programs.",
+    imageUrl: "/marketplace-sample-training.svg",
   },
 ] as const;
 
