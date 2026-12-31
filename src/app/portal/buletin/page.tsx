@@ -106,6 +106,16 @@ export default async function BuletinPage({
                   )}
                 </div>
               )}
+              {post.category === "ACARA" && post.eventDate && (
+                <a
+                  href={`/api/bulletin/events/${post.id}/calendar`}
+                  download
+                  className="mt-3 inline-flex min-h-11 items-center justify-center rounded-md bg-[#002060] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00184a]"
+                  aria-label={`Add ${post.title} to calendar`}
+                >
+                  Add to calendar
+                </a>
+              )}
             </article>
           ))
         )}
