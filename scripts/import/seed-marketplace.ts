@@ -63,6 +63,8 @@ async function main() {
   const db = getDb();
   const sql = getSql();
   await sql`ALTER TABLE marketplace_listings ADD COLUMN IF NOT EXISTS image_url text`;
+  await sql`ALTER TABLE marketplace_listings ALTER COLUMN member_id DROP NOT NULL`;
+  await sql`ALTER TABLE marketplace_listings ADD COLUMN IF NOT EXISTS author_user_id uuid REFERENCES users(id) ON DELETE SET NULL`;
   await sql`CREATE TABLE IF NOT EXISTS marketplace_listing_images (
     listing_id uuid PRIMARY KEY REFERENCES marketplace_listings(id) ON DELETE CASCADE,
     content_type text NOT NULL,

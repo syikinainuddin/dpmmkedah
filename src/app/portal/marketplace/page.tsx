@@ -4,6 +4,7 @@ import { listMarketplaceListings } from "@/modules/marketplace/queries";
 import { closeMarketplaceListing } from "@/modules/marketplace/actions";
 import { findPortalMemberId } from "@/modules/portal/queries";
 import { englishLookupLabel } from "@/lib/english-labels";
+import { canPostMarketplace } from "@/modules/marketplace/permissions";
 import { ListingForm } from "./listing-form";
 
 export const dynamic = "force-dynamic";
@@ -67,9 +68,9 @@ export default async function MarketplacePage({
         </div>
       </header>
 
-      {memberId ? <ListingForm /> : (
+      {canPostMarketplace(user.role) ? <ListingForm /> : (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-          Your signed-in account is not linked to a member record, so it cannot publish listings.
+          Your account is not allowed to publish marketplace listings.
         </div>
       )}
 
@@ -117,7 +118,7 @@ export default async function MarketplacePage({
                   </span>
                 )}
               </div>
-              {memberId && item.memberId === memberId && (
+              {((memberId && item.memberId === memberId) || item.authorUserId === user.id) && (
                 <form action={closeMarketplaceListing.bind(null, item.id)} className="mt-3">
                   <button type="submit" className="text-xs font-semibold text-slate-600 underline hover:text-red-700">
                     Close my listing

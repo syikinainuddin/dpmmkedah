@@ -1,25 +1,26 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { and, eq, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { marketplaceListings, marketplaceListingImages, marketplaceInquiries } from "@/db/schema-ecosystem";
 import { hasValidImageSignature, isProfilePhotoType, MAX_PROFILE_PHOTO_BYTES } from "@/modules/portal/photo";
 import { requireUser } from "@/modules/auth/dal";
 import { findPortalMemberId } from "@/modules/portal/queries";
-import { canRemoveMarketplaceListings } from "./permissions";
+import { canPostMarketplace, canRemoveMarketplaceListings } from "./permissions";
 import { createListingSchema, createInquirySchema } from "./validation";
 
-async function getCurrentMemberId() {
+async function getCurrentAuthor() {
   const user = await requireUser("/portal/marketplace");
+  if (!canPostMarketplace(user.role)) return null;
   const memberId = await findPortalMemberId(user.id, user.email);
-  if (!memberId) return null;
+  if (user.role === "member" && !memberId) return null;
   return { user, memberId };
 }
 
 export async function createMarketplaceListing(_previousState: unknown, formData: FormData) {
-  const identity = await getCurrentMemberId();
-  if (!identity) return { ok: false as const, error: "Your member profile could not be found." };
+  const identity = await getCurrentAuthor();
+  if (!identity) return { ok: false as const, error: "Your account is not allowed to post in the marketplace." };
 
   const parsed = createListingSchema.safeParse({
     listingType: formData.get("listingType"),
@@ -57,6 +58,7 @@ export async function createMarketplaceListing(_previousState: unknown, formData
     .insert(marketplaceListings)
     .values({
       memberId: identity.memberId,
+      authorUserId: identity.user.id,
       listingType: parsed.data.listingType,
       title: parsed.data.title,
       category: parsed.data.category,
@@ -83,13 +85,21 @@ export async function createMarketplaceListing(_previousState: unknown, formData
 }
 
 export async function closeMarketplaceListing(listingId: string, _formData: FormData): Promise<void> {
-  const identity = await getCurrentMemberId();
+  const identity = await getCurrentAuthor();
   if (!identity) throw new Error("Your member profile could not be found.");
 
   await getDb()
     .update(marketplaceListings)
     .set({ status: "CLOSED", updatedAt: new Date() })
-    .where(and(eq(marketplaceListings.id, listingId), eq(marketplaceListings.memberId, identity.memberId)));
+    .where(and(
+      eq(marketplaceListings.id, listingId),
+      or(
+        eq(marketplaceListings.authorUserId, identity.user.id),
+        identity.memberId
+          ? eq(marketplaceListings.memberId, identity.memberId)
+          : undefined,
+      )!,
+    ));
 
   revalidatePath("/portal/marketplace");
   revalidatePath("/admin/marketplace");
@@ -111,8 +121,8 @@ export async function removeMarketplaceListing(listingId: string, _formData: For
 }
 
 export async function submitMarketplaceInquiry(formData: FormData) {
-  const identity = await getCurrentMemberId();
-  if (!identity) return { ok: false as const, error: "Your member profile could not be found." };
+  const identity = await getCurrentAuthor();
+  if (!identity?.memberId) return { ok: false as const, error: "Your member profile could not be found." };
 
   const parsed = createInquirySchema.safeParse({
     listingId: formData.get("listingId"),

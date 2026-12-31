@@ -1,4 +1,4 @@
-import { canRemoveMarketplaceListings } from "@/modules/marketplace/permissions";
+import { canPostMarketplace, canRemoveMarketplaceListings } from "@/modules/marketplace/permissions";
 
 let fail = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -10,6 +10,10 @@ const eq = (name: string, got: unknown, want: unknown) => {
 eq("admin can remove listings", canRemoveMarketplaceListings("admin"), true);
 eq("secretariat can remove listings", canRemoveMarketplaceListings("secretariat"), true);
 eq("member cannot remove listings", canRemoveMarketplaceListings("member"), false);
+ eq("member can post listings", canPostMarketplace("member"), true);
+ eq("secretariat can post listings", canPostMarketplace("secretariat"), true);
+ eq("admin can post listings", canPostMarketplace("admin"), true);
+ eq("treasurer cannot post listings", canPostMarketplace("treasurer"), false);
 eq("treasurer cannot remove listings", canRemoveMarketplaceListings("treasurer"), false);
 
 console.log(fail ? `\n${fail} FAILED` : "\nall checks passed");

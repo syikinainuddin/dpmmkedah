@@ -67,7 +67,8 @@ export const marketplaceListings = pgTable(
   "marketplace_listings",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    memberId: uuid("member_id").notNull(),
+    memberId: uuid("member_id"),
+    authorUserId: uuid("author_user_id"),
     listingType: text("listing_type").notNull(), // 'TAWARAN' | 'MENCARI'
     title: text("title").notNull(),
     category: text("category").notNull(),
