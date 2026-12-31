@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { requireUser } from "@/modules/auth/dal";
 import { listMarketplaceListings } from "@/modules/marketplace/queries";
+import { closeMarketplaceListing } from "@/modules/marketplace/actions";
+import { findPortalMemberId } from "@/modules/portal/queries";
 import { englishLookupLabel } from "@/lib/english-labels";
+import { ListingForm } from "./listing-form";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +13,8 @@ export default async function MarketplacePage({
 }: {
   searchParams: Promise<{ type?: string; q?: string }>;
 }) {
-  await requireUser("/portal/marketplace");
+  const user = await requireUser("/portal/marketplace");
+  const memberId = await findPortalMemberId(user.id, user.email);
   const params = await searchParams;
   const activeType =
     params.type === "TAWARAN" || params.type === "MENCARI"
@@ -63,6 +67,12 @@ export default async function MarketplacePage({
         </div>
       </header>
 
+      {memberId ? <ListingForm /> : (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          Your signed-in account is not linked to a member record, so it cannot publish listings.
+        </div>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2">
         {listings.length === 0 ? (
           <div className="col-span-full rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
@@ -100,6 +110,13 @@ export default async function MarketplacePage({
                   </span>
                 )}
               </div>
+              {memberId && item.memberId === memberId && (
+                <form action={closeMarketplaceListing.bind(null, item.id)} className="mt-3">
+                  <button type="submit" className="text-xs font-semibold text-slate-600 underline hover:text-red-700">
+                    Close my listing
+                  </button>
+                </form>
+              )}
             </article>
           ))
         )}

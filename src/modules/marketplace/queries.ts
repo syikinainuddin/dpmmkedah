@@ -30,6 +30,13 @@ export async function listMarketplaceListings(opts?: {
     .limit(opts?.limit ?? 50);
 }
 
+export async function listAllMarketplaceListings() {
+  return getDb()
+    .select()
+    .from(marketplaceListings)
+    .orderBy(desc(marketplaceListings.createdAt));
+}
+
 export async function getListingInquiries(listingId: string) {
   return getDb()
     .select()
