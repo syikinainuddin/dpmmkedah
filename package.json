@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "seed:marketplace": "tsx scripts/import/seed-marketplace.ts",
     "test": "node tests/run-all.mjs"
   },
   "dependencies": {
