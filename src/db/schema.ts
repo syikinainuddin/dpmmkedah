@@ -110,6 +110,7 @@ export const members = pgTable("members", {
   companyName: text("company_name"),
   email: citext("email").notNull(), // deliberately not unique: some members share an email
   phone: text("phone"),
+  websiteUrl: text("website_url"),
   officeTel: text("office_tel"),
   icNo: text("ic_no"), // sensitive: mask in lists, show in full only to roles that need it
   ssmNo: text("ssm_no"),

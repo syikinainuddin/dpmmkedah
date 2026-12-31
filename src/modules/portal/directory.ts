@@ -13,6 +13,7 @@ export interface DirectoryMember {
   companyName: string | null;
   email: string | null;
   phone: string | null;
+  websiteUrl: string | null;
   mailingAddress: string | null;
   sectorName: string | null;
   businessTypeName: string | null;
@@ -33,7 +34,7 @@ export async function searchMemberDirectory(
   const location = filters.location?.trim().slice(0, 100) || null;
 
   const rows = await sql(
-    `SELECT id::text AS id, full_name, company_name, email, phone, mailing_address,
+    `SELECT id::text AS id, full_name, company_name, email, phone, website_url, mailing_address,
             sector_name, business_type_name
        FROM (
          SELECT m.id,
@@ -41,6 +42,7 @@ export async function searchMemberDirectory(
                 m.company_name,
                 CASE WHEN $5 OR m.directory_show_email THEN m.email::text END AS email,
                 CASE WHEN $5 OR m.directory_show_phone THEN m.phone END AS phone,
+                m.website_url,
                 CASE WHEN $5 OR m.directory_show_address THEN m.mailing_address END AS mailing_address,
                 CASE WHEN $5 OR m.directory_show_address THEN m.registered_address END AS registered_address,
                 s.name AS sector_name,
@@ -74,6 +76,7 @@ export async function searchMemberDirectory(
     companyName: row.company_name ? String(row.company_name) : null,
     email: row.email ? String(row.email) : null,
     phone: row.phone ? String(row.phone) : null,
+    websiteUrl: row.website_url ? String(row.website_url) : null,
     mailingAddress: row.mailing_address ? String(row.mailing_address) : null,
     sectorName: row.sector_name ? String(row.sector_name) : null,
     businessTypeName: row.business_type_name ? String(row.business_type_name) : null,
