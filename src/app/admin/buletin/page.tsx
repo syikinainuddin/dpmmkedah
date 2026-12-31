@@ -32,6 +32,32 @@ export default async function AdminBuletinPage() {
             </div>
             <h2 className="mt-1 font-semibold text-slate-900">{post.title}</h2>
             <p className="mt-1 line-clamp-3 text-sm text-slate-600">{post.body}</p>
+
+            {post.category === "ACARA" && (
+              <div className="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
+                {post.eventDate && (
+                  <div>
+                    <strong>Date:</strong>{" "}
+                    {new Date(post.eventDate).toLocaleString("en-MY")}
+                  </div>
+                )}
+                {post.eventLocation && (
+                  <div>
+                    <strong>Location:</strong> {post.eventLocation}
+                  </div>
+                )}
+                {post.eventDate && (
+                  <a
+                    href={`/api/bulletin/events/${post.id}/calendar`}
+                    download
+                    className="mt-3 inline-flex min-h-11 items-center justify-center rounded-md bg-[#002060] px-4 py-2 text-sm font-semibold text-white"
+                    aria-label={`Add ${post.title} to calendar`}
+                  >
+                    Add to calendar
+                  </a>
+                )}
+              </div>
+            )}
           </article>
         ))}
       </div>
