@@ -2,6 +2,7 @@ import { maskIc } from "@/lib/mask";
 import { clean, normalizePhone, normalizeIc, isValidIsoDate, escapeLike } from "@/lib/normalize";
 import { validateMemberForm, diffMember, type RawMemberForm, type ValidationContext } from "@/modules/members/validation";
 import { canEditMembers, canViewFullIc } from "@/modules/members/permissions";
+import { canPostBulletin } from "@/modules/bulletin/permissions";
 
 let fail = 0;
 const eq = (n: string, got: unknown, want: unknown) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) fail++; console.log(ok ? "ok  " : "FAIL", n, ok ? "" : `got ${JSON.stringify(got)} want ${JSON.stringify(want)}`); };
@@ -26,6 +27,10 @@ eq("secretariat edits", canEditMembers("secretariat"), true);
 eq("treasurer read-only", canEditMembers("treasurer"), false);
 eq("treasurer masked IC", canViewFullIc("treasurer"), false);
 eq("admin sees IC", canViewFullIc("admin"), true);
+eq("admin can post bulletin", canPostBulletin("admin"), true);
+eq("secretariat can post bulletin", canPostBulletin("secretariat"), true);
+eq("treasurer can post bulletin", canPostBulletin("treasurer"), true);
+eq("member cannot post bulletin", canPostBulletin("member"), false);
 
 // validation
 const ctx = (over: Partial<ValidationContext["existing"]> = {}): ValidationContext => ({

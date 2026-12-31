@@ -3,9 +3,16 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
 import { bulletinPosts, bulletinComments } from "@/db/schema-ecosystem";
+import { requireUser } from "@/modules/auth/dal";
+import { canPostBulletin } from "./permissions";
 import { createBulletinSchema, createCommentSchema } from "./validation";
 
-export async function createBulletinPost(authorId: string, formData: FormData) {
+export async function createBulletinPost(_previousState: unknown, formData: FormData) {
+  const user = await requireUser("/admin/buletin");
+  if (!canPostBulletin(user.role)) {
+    return { ok: false as const, error: "You are not allowed to publish bulletin posts." };
+  }
+
   const parsed = createBulletinSchema.safeParse({
     category: formData.get("category"),
     title: formData.get("title"),
@@ -22,7 +29,7 @@ export async function createBulletinPost(authorId: string, formData: FormData) {
   const [post] = await getDb()
     .insert(bulletinPosts)
     .values({
-      authorId,
+      authorId: user.id,
       category: parsed.data.category,
       title: parsed.data.title,
       body: parsed.data.body,

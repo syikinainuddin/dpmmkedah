@@ -16,6 +16,13 @@ export async function listBulletinPosts(category?: "PENGUMUMAN" | "ACARA") {
     .limit(50);
 }
 
+export async function listAllBulletinPosts() {
+  return getDb()
+    .select()
+    .from(bulletinPosts)
+    .orderBy(desc(bulletinPosts.isPinned), desc(bulletinPosts.createdAt));
+}
+
 export async function listBulletinComments(postId: string) {
   return getDb()
     .select()
