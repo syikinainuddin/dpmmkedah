@@ -6,10 +6,10 @@ const ecosystemCards = [
     description: "Manage member product and service listings.",
     href: "/admin/marketplace",
     portalHref: "/portal/marketplace",
-    cta: "Buka Marketplace",
+    cta: "Open marketplace",
   },
   {
-    title: "Buletin",
+    title: "Bulletin",
     description: "Publish chamber announcements, news and updates.",
     href: "/admin/buletin",
     portalHref: "/portal/buletin",
