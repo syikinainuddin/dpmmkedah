@@ -46,6 +46,11 @@ export function ListingForm() {
         <textarea name="description" required minLength={10} maxLength={2000} rows={4} className={inputClass} />
       </label>
 
+      <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
+        Photo or infographic (optional, JPEG, PNG or WebP, 3 MB max)
+        <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" className={`${inputClass} file:mr-3 file:border-0 file:bg-slate-100 file:px-3 file:py-2`} />
+      </label>
+
       <button type="submit" disabled={pending} className="rounded-md bg-[#002060] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 sm:w-fit">
         {pending ? "Publishing..." : "Publish listing"}
       </button>

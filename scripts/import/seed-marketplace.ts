@@ -3,7 +3,7 @@ dotenv.config({ path: ".env.local" });
 dotenv.config();
 
 import { eq } from "drizzle-orm";
-import { getDb } from "../../src/db";
+import { getDb, getSql } from "../../src/db";
 import { members } from "../../src/db/schema";
 import { marketplaceListings } from "../../src/db/schema-ecosystem";
 
@@ -15,6 +15,7 @@ const samples = [
     priceRm: "2500.00",
     location: "Alor Setar, Kedah",
     description: "Corporate catering for meetings, seminars and private functions.",
+    imageUrl: "/marketplace-sample-catering.svg",
   },
   {
     listingType: "TAWARAN",
@@ -60,6 +61,15 @@ const samples = [
 
 async function main() {
   const db = getDb();
+  const sql = getSql();
+  await sql`ALTER TABLE marketplace_listings ADD COLUMN IF NOT EXISTS image_url text`;
+  await sql`CREATE TABLE IF NOT EXISTS marketplace_listing_images (
+    listing_id uuid PRIMARY KEY REFERENCES marketplace_listings(id) ON DELETE CASCADE,
+    content_type text NOT NULL,
+    image_data text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+  )`;
   const [member] = await db
     .select({ id: members.id })
     .from(members)
@@ -81,6 +91,12 @@ async function main() {
       .limit(1);
 
     if (existing) {
+      const imageUrl = "imageUrl" in sample ? sample.imageUrl : null;
+      if (imageUrl) {
+        await db.update(marketplaceListings)
+          .set({ imageUrl })
+          .where(eq(marketplaceListings.id, existing.id));
+      }
       skipped += 1;
       continue;
     }
@@ -93,6 +109,7 @@ async function main() {
       priceRm: sample.priceRm,
       location: sample.location,
       description: sample.description,
+      imageUrl: "imageUrl" in sample ? sample.imageUrl : null,
       status: "ACTIVE",
     });
     inserted += 1;

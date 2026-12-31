@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { marketplaceListings, marketplaceInquiries } from "@/db/schema-ecosystem";
+import { marketplaceListings, marketplaceListingImages, marketplaceInquiries } from "@/db/schema-ecosystem";
+import { hasValidImageSignature, isProfilePhotoType, MAX_PROFILE_PHOTO_BYTES } from "@/modules/portal/photo";
 import { requireUser } from "@/modules/auth/dal";
 import { findPortalMemberId } from "@/modules/portal/queries";
 import { canRemoveMarketplaceListings } from "./permissions";
@@ -33,6 +34,25 @@ export async function createMarketplaceListing(_previousState: unknown, formData
     return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
 
+  const photo = formData.get("photo");
+  if (photo instanceof File && photo.size > 0) {
+    if (photo.size > MAX_PROFILE_PHOTO_BYTES) {
+      return { ok: false as const, error: "Choose an image no larger than 3 MB." };
+    }
+    if (!isProfilePhotoType(photo.type)) {
+      return { ok: false as const, error: "Use a JPEG, PNG or WebP image." };
+    }
+  }
+
+  let photoBytes: Buffer | null = null;
+  if (photo instanceof File && photo.size > 0) {
+    photoBytes = Buffer.from(await photo.arrayBuffer());
+    const photoType = photo.type as "image/jpeg" | "image/png" | "image/webp";
+    if (!hasValidImageSignature(photoType, photoBytes)) {
+      return { ok: false as const, error: "The selected file is not a valid JPEG, PNG or WebP image." };
+    }
+  }
+
   const [created] = await getDb()
     .insert(marketplaceListings)
     .values({
@@ -46,7 +66,19 @@ export async function createMarketplaceListing(_previousState: unknown, formData
     })
     .returning();
 
+  if (photo instanceof File && photo.size > 0 && photoBytes) {
+    await getDb().insert(marketplaceListingImages).values({
+      listingId: created.id,
+      contentType: photo.type,
+      imageData: photoBytes.toString("base64"),
+    });
+    await getDb().update(marketplaceListings)
+      .set({ imageUrl: `/api/marketplace/listings/${created.id}/image` })
+      .where(eq(marketplaceListings.id, created.id));
+  }
+
   revalidatePath("/portal/marketplace");
+  revalidatePath("/admin/marketplace");
   return { ok: true as const, data: created };
 }
 

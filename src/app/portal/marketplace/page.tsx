@@ -85,6 +85,13 @@ export default async function MarketplacePage({
               className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
             >
               <div className="space-y-2">
+                {item.imageUrl && (
+                  <img
+                    src={item.imageUrl}
+                    alt={`Reference image for ${item.title}`}
+                    className="mb-3 h-44 w-full rounded-lg object-cover"
+                  />
+                )}
                 <div className="flex items-center justify-between gap-2">
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${

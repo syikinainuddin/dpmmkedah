@@ -74,6 +74,7 @@ export const marketplaceListings = pgTable(
     priceRm: numeric("price_rm", { precision: 12, scale: 2 }),
     location: text("location"),
     description: text("description").notNull(),
+    imageUrl: text("image_url"),
     status: text("status").notNull().default("ACTIVE"), // 'ACTIVE' | 'CLOSED' | 'REMOVED'
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -90,6 +91,20 @@ export const marketplaceListings = pgTable(
     ),
   ],
 );
+
+export const marketplaceListingImages = pgTable("marketplace_listing_images", {
+  listingId: uuid("listing_id")
+    .primaryKey()
+    .references(() => marketplaceListings.id, { onDelete: "cascade" }),
+  contentType: text("content_type").notNull(),
+  imageData: text("image_data").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
 
 export const marketplaceInquiries = pgTable("marketplace_inquiries", {
   id: uuid("id").defaultRandom().primaryKey(),
