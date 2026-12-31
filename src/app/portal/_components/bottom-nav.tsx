@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const tabs = [
-  { href: "/portal", label: "Utama" },
+  { href: "/portal", label: "Home" },
   { href: "/portal/marketplace", label: "Marketplace" },
-  { href: "/portal/buletin", label: "Buletin" },
-  { href: "/portal/direktori", label: "Direktori" },
+  { href: "/portal/buletin", label: "Bulletin" },
+  { href: "/portal/direktori", label: "Directory" },
 ];
 
 export function BottomNav() {

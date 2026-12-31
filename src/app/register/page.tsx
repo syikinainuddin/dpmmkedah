@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { formatRM } from "@/lib/money";
+import { englishLookupLabel } from "@/lib/english-labels";
 import { DPMM_LOGO_DATA_URI } from "@/lib/logo";
 import { getRegistrationOptions } from "@/modules/registration/queries";
 import { RegisterForm, type TypeChoice } from "./register-form";
@@ -22,7 +23,7 @@ export default async function RegisterPage() {
   const types: TypeChoice[] = (options?.types ?? []).map((t) => ({
     id: String(t.id),
     fasal: t.fasal,
-    category: t.category,
+    category: englishLookupLabel(t.category),
     registrationFee: formatRM(t.registrationFee),
     annualFee: formatRM(t.annualFee),
     dueNow: formatRM(Number(t.registrationFee) + Number(t.annualFee)),
@@ -70,8 +71,8 @@ export default async function RegisterPage() {
         {options ? (
           <RegisterForm
             types={types}
-            sectors={options.sectors.map((s) => ({ value: String(s.id), label: s.name }))}
-            businessTypes={options.businessTypes.map((b) => ({ value: String(b.id), label: b.name }))}
+            sectors={options.sectors.map((s) => ({ value: String(s.id), label: englishLookupLabel(s.name) }))}
+            businessTypes={options.businessTypes.map((b) => ({ value: String(b.id), label: englishLookupLabel(b.name) }))}
           />
         ) : (
           <div role="alert" className="mt-10 border-l-4 border-accent bg-paper px-5 py-4">

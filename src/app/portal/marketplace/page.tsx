@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/modules/auth/dal";
 import { listMarketplaceListings } from "@/modules/marketplace/queries";
+import { englishLookupLabel } from "@/lib/english-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export default async function MarketplacePage({
         <div>
           <h1 className="text-2xl font-bold text-[#002060]">Marketplace B2B</h1>
           <p className="text-sm text-slate-600">
-            Ruang dagangan Tawaran &amp; Mencari eksklusif ahli DPMM Kedah.
+            A DPMM Kedah marketplace for members to post offers and requests.
           </p>
         </div>
         <div className="flex gap-2">
@@ -37,7 +38,7 @@ export default async function MarketplacePage({
               !activeType ? "bg-[#002060] text-white" : "bg-slate-100 text-slate-700"
             }`}
           >
-            Semua
+            All
           </Link>
           <Link
             href="/portal/marketplace?type=TAWARAN"
@@ -47,7 +48,7 @@ export default async function MarketplacePage({
                 : "bg-slate-100 text-slate-700"
             }`}
           >
-            Tawaran
+            Offers
           </Link>
           <Link
             href="/portal/marketplace?type=MENCARI"
@@ -57,7 +58,7 @@ export default async function MarketplacePage({
                 : "bg-slate-100 text-slate-700"
             }`}
           >
-            Mencari
+            Requests
           </Link>
         </div>
       </header>
@@ -65,7 +66,7 @@ export default async function MarketplacePage({
       <div className="grid gap-4 sm:grid-cols-2">
         {listings.length === 0 ? (
           <div className="col-span-full rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-            Tiada iklan aktif buat masa ini.
+            No active listings at the moment.
           </div>
         ) : (
           listings.map((item) => (
@@ -82,7 +83,7 @@ export default async function MarketplacePage({
                         : "bg-rose-50 text-[#DC2626]"
                     }`}
                   >
-                    {item.listingType}
+                    {englishLookupLabel(item.listingType)}
                   </span>
                   <span className="text-xs text-slate-500">{item.category}</span>
                 </div>

@@ -316,25 +316,25 @@ SELECT
 -- ---------------------------------------------------------------------
 -- From the "Membership Types" sheet (only 6.2.1 and 6.2.5 are used by current members).
 INSERT INTO membership_types (fasal, category, entity_type, registration_fee, annual_fee, sort_order) VALUES
-  ('6.2.1', 'Ahli Biasa (Individu) - Tuan Punya Tunggal/Bersama', 'individual',  50,  50, 1),
-  ('6.2.2', 'Ahli Biasa (Individu) - Perniagaan Berlesen',         'individual',  50,  50, 2),
-  ('6.2.3', 'Ahli Biasa (Profesional)',                            'individual', 200, 150, 3),
-  ('6.2.4', 'Ahli Biasa (Syarikat) - Milik Kerajaan 100%',         'company',    200, 150, 4),
-  ('6.2.5', 'Ahli Biasa (Syarikat) - Milik Melayu 100%',           'company',    200, 150, 5),
-  ('6.2.6', 'Ahli Biasa (Koperasi) - Milik Melayu 100%',           'cooperative',200, 150, 6);
+  ('6.2.1', 'Ordinary Member (Individual) - Sole/Joint Proprietorship', 'individual',  50,  50, 1),
+  ('6.2.2', 'Ordinary Member (Individual) - Licensed Business',         'individual',  50,  50, 2),
+  ('6.2.3', 'Ordinary Member (Professional)',                           'individual', 200, 150, 3),
+  ('6.2.4', 'Ordinary Member (Company) - 100% Government-Owned',        'company',    200, 150, 4),
+  ('6.2.5', 'Ordinary Member (Company) - 100% Malay-Owned',             'company',    200, 150, 5),
+  ('6.2.6', 'Ordinary Member (Cooperative) - 100% Malay-Owned',         'cooperative',200, 150, 6);
 
 -- Canonical lookup values. The workbook's misspelled / variant spellings are mapped to these at import time.
 -- (Review the wording: "TEKNOLOGI DAN DIGITAL" corrects the sheet's "TEKNOLOGI DAN DAN DIGITAL".)
 INSERT INTO business_sectors (name) VALUES
-  ('SEKTOR PERKHIDMATAN PROFESIONAL'),
-  ('SEKTOR PERDAGANGAN DAN RUNCIT'),
-  ('SEKTOR INFRASTRUKTUR & PEMBANGUNAN'),
-  ('SEKTOR GAYA HIDUP DAN KREATIF'),
-  ('SEKTOR TEKNOLOGI DAN DIGITAL'),
-  ('SEKTOR LOGISTIK DAN MOBILITY'),
-  ('SEKTOR TENAGA'),
-  ('SEKTOR KOMODITI DAN AGRO'),
-  ('SEKTOR HALAL');
+  ('PROFESSIONAL SERVICES'),
+  ('TRADE AND RETAIL'),
+  ('INFRASTRUCTURE AND DEVELOPMENT'),
+  ('LIFESTYLE AND CREATIVE'),
+  ('TECHNOLOGY AND DIGITAL'),
+  ('LOGISTICS AND MOBILITY'),
+  ('ENERGY'),
+  ('COMMODITIES AND AGRICULTURE'),
+  ('HALAL');
 
 INSERT INTO business_types (name) VALUES
   ('PROFESSIONAL & BUSINESS SERVICES'),
