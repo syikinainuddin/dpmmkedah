@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { requireUser } from "@/modules/auth/dal";
-import { listMarketplaceListings } from "@/modules/marketplace/queries";
-import { closeMarketplaceListing } from "@/modules/marketplace/actions";
-import { findPortalMemberId } from "@/modules/portal/queries";
+import { requireServiceAccess } from "@/modules/portal/access";
+import { listMarketplaceListings, listOwnMarketplaceListings } from "@/modules/marketplace/queries";
+import { closeMarketplaceListing, reopenMarketplaceListing } from "@/modules/marketplace/actions";
 import { englishLookupLabel } from "@/lib/english-labels";
 import { canPostMarketplace } from "@/modules/marketplace/permissions";
 import { ListingForm } from "./listing-form";
@@ -14,8 +13,8 @@ export default async function MarketplacePage({
 }: {
   searchParams: Promise<{ type?: string; q?: string }>;
 }) {
-  const user = await requireUser("/portal/marketplace");
-  const memberId = await findPortalMemberId(user.id, user.email);
+  const { user, memberId } = await requireServiceAccess("/portal/marketplace");
+  const ownListings = await listOwnMarketplaceListings(user.id, memberId);
   const params = await searchParams;
   const activeType =
     params.type === "TAWARAN" || params.type === "MENCARI"
@@ -93,6 +92,30 @@ export default async function MarketplacePage({
         </div>
       )}
 
+      {ownListings.length > 0 && (
+        <section className="rounded-xl border border-slate-200 bg-white p-4">
+          <h2 className="font-semibold text-slate-900">My listings</h2>
+          <ul className="mt-2 divide-y divide-slate-100">
+            {ownListings.map((item) => (
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                <span>
+                  {item.title}{" "}
+                  <span className="text-xs text-slate-500">({item.status === "ACTIVE" ? "Active" : "Closed"})</span>
+                </span>
+                <span className="flex items-center gap-4">
+                  <Link href={`/portal/marketplace/${item.id}/edit`} className="text-xs font-semibold text-[#002060] underline">Edit</Link>
+                  <form action={(item.status === "ACTIVE" ? closeMarketplaceListing : reopenMarketplaceListing).bind(null, item.id)}>
+                    <button type="submit" className="text-xs font-semibold text-slate-600 underline">
+                      {item.status === "ACTIVE" ? "Close" : "Reopen"}
+                    </button>
+                  </form>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2">
         {listings.length === 0 ? (
           <div className="col-span-full rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
@@ -140,13 +163,6 @@ export default async function MarketplacePage({
                   </span>
                 )}
               </div>
-              {((memberId && item.memberId === memberId) || item.authorUserId === user.id) && (
-                <form action={closeMarketplaceListing.bind(null, item.id)} className="mt-3">
-                  <button type="submit" className="text-xs font-semibold text-slate-600 underline hover:text-red-700">
-                    Close my listing
-                  </button>
-                </form>
-              )}
             </article>
           ))
         )}

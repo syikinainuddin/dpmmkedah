@@ -17,7 +17,7 @@ export default async function AdminDirectoryPage({
     sector: params.sector,
     businessType: params.type,
     location: params.location,
-  });
+  }, { includeHidden: true });
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">

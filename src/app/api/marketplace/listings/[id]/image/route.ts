@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getServiceAccess } from "@/modules/portal/access";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { marketplaceListingImages } from "@/db/schema-ecosystem";
@@ -7,6 +8,9 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { allowed } = await getServiceAccess("/portal/marketplace");
+  if (!allowed) return NextResponse.json({ error: "Not allowed" }, { status: 403 });
+
   try {
     const { id } = await params;
     const [image] = await getDb()
@@ -23,7 +27,7 @@ export async function GET(
     return new Response(bytes, {
       headers: {
         "Content-Type": image.contentType,
-        "Cache-Control": "public, max-age=3600",
+        "Cache-Control": "private, max-age=3600",
         "X-Content-Type-Options": "nosniff",
       },
     });

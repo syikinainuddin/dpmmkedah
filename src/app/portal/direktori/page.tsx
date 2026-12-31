@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { requireUser } from "@/modules/auth/dal";
+import { getSql } from "@/db";
+import { requireServiceAccess } from "@/modules/portal/access";
+import { saveDirectorySettings } from "@/modules/portal/directory-settings";
 import { searchMemberDirectory } from "@/modules/portal/directory";
 import { toWhatsappUrl } from "@/lib/whatsapp";
 
@@ -10,7 +12,13 @@ export default async function PortalDirectoryPage({
 }: {
   searchParams: Promise<{ q?: string; sector?: string; type?: string; location?: string }>;
 }) {
-  await requireUser("/portal/direktori");
+  const { memberId } = await requireServiceAccess("/portal/direktori");
+  const [settings] = memberId
+    ? await getSql()(
+        `SELECT directory_show_email, directory_show_phone, directory_show_address FROM members WHERE id = $1`,
+        [memberId],
+      )
+    : [];
   const params = await searchParams;
   const members = await searchMemberDirectory({
     q: params.q,
@@ -25,6 +33,26 @@ export default async function PortalDirectoryPage({
         <h1 className="text-2xl font-bold text-[#002060]">Member directory</h1>
         <p className="mt-1 text-sm text-slate-600">Search active DPMM members and contact business partners.</p>
       </header>
+
+      {settings && (
+        <form action={saveDirectorySettings} className="rounded-xl border border-slate-200 bg-white p-4">
+          <h2 className="font-semibold text-slate-900">My directory entry</h2>
+          <p className="text-sm text-slate-600">Choose which of your contact details other members can see.</p>
+          <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
+            {([
+              ["showEmail", "Email", settings.directory_show_email],
+              ["showPhone", "Phone and WhatsApp", settings.directory_show_phone],
+              ["showAddress", "Address", settings.directory_show_address],
+            ] as const).map(([name, label, shown]) => (
+              <label key={`${name}-${shown}`} className="flex min-h-11 items-center gap-2">
+                <input type="checkbox" name={name} defaultChecked={Boolean(shown)} />
+                {label}
+              </label>
+            ))}
+            <button type="submit" className="min-h-11 rounded-md bg-[#002060] px-4 py-2 text-sm font-semibold text-white">Save</button>
+          </div>
+        </form>
+      )}
 
       <form className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
         <label className="text-sm font-semibold text-slate-700 lg:col-span-2">

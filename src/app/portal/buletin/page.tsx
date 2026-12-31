@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireUser } from "@/modules/auth/dal";
+import { requireServiceAccess } from "@/modules/portal/access";
 import { listBulletinPosts } from "@/modules/bulletin/queries";
 import { englishLookupLabel } from "@/lib/english-labels";
 
@@ -10,7 +10,7 @@ export default async function BulletinPage({
 }: {
   searchParams: Promise<{ category?: string }>;
 }) {
-  await requireUser("/portal/buletin");
+  await requireServiceAccess("/portal/buletin");
   const params = await searchParams;
   const activeCat =
     params.category === "PENGUMUMAN" || params.category === "ACARA"

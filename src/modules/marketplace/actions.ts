@@ -1,27 +1,36 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq, or } from "drizzle-orm";
+import { and, eq, ne, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { marketplaceListings, marketplaceListingImages, marketplaceInquiries } from "@/db/schema-ecosystem";
 import { hasValidImageSignature, isProfilePhotoType, MAX_PROFILE_PHOTO_BYTES } from "@/modules/portal/photo";
 import { requireUser } from "@/modules/auth/dal";
-import { findPortalMemberId } from "@/modules/portal/queries";
+import { redirect } from "next/navigation";
+import { getServiceAccess } from "@/modules/portal/access";
 import { canPostMarketplace, canRemoveMarketplaceListings } from "./permissions";
 import { createListingSchema, createInquirySchema } from "./validation";
 
 async function getCurrentAuthor() {
-  const user = await requireUser("/portal/marketplace");
-  if (!canPostMarketplace(user.role)) return null;
-  const memberId = await findPortalMemberId(user.id, user.email);
-  if (user.role === "member" && !memberId) return null;
+  const { user, memberId, allowed } = await getServiceAccess("/portal/marketplace");
+  if (!allowed || !canPostMarketplace(user.role)) return null;
   return { user, memberId };
 }
 
-export async function createMarketplaceListing(_previousState: unknown, formData: FormData) {
-  const identity = await getCurrentAuthor();
-  if (!identity) return { ok: false as const, error: "Your account is not allowed to post in the marketplace." };
+type Identity = NonNullable<Awaited<ReturnType<typeof getCurrentAuthor>>>;
 
+/** The listing, only if it belongs to this person. */
+function ownListing(listingId: string, identity: Identity) {
+  return and(
+    eq(marketplaceListings.id, listingId),
+    or(
+      eq(marketplaceListings.authorUserId, identity.user.id),
+      identity.memberId ? eq(marketplaceListings.memberId, identity.memberId) : undefined,
+    ),
+  );
+}
+
+async function readListingForm(formData: FormData) {
   const parsed = createListingSchema.safeParse({
     listingType: formData.get("listingType"),
     title: formData.get("title"),
@@ -31,80 +40,109 @@ export async function createMarketplaceListing(_previousState: unknown, formData
     description: formData.get("description"),
     topics: formData.get("topics"),
   });
-
   if (!parsed.success) {
-    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Invalid data." };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
   }
+
+  const values = {
+    listingType: parsed.data.listingType,
+    title: parsed.data.title,
+    category: parsed.data.category,
+    priceRm: parsed.data.priceRm,
+    location: parsed.data.location ?? null,
+    description: parsed.data.description,
+    topics: parsed.data.topics ?? "",
+  };
 
   const photo = formData.get("photo");
-  if (photo instanceof File && photo.size > 0) {
-    if (photo.size > MAX_PROFILE_PHOTO_BYTES) {
-      return { ok: false as const, error: "Choose an image no larger than 3 MB." };
-    }
-    if (!isProfilePhotoType(photo.type)) {
-      return { ok: false as const, error: "Use a JPEG, PNG or WebP image." };
-    }
+  if (!(photo instanceof File) || photo.size === 0) return { values, image: null };
+  if (photo.size > MAX_PROFILE_PHOTO_BYTES) return { error: "Choose an image no larger than 3 MB." };
+  if (!isProfilePhotoType(photo.type)) return { error: "Use a JPEG, PNG or WebP image." };
+  const bytes = Buffer.from(await photo.arrayBuffer());
+  if (!hasValidImageSignature(photo.type, bytes)) {
+    return { error: "The selected file is not a valid JPEG, PNG or WebP image." };
   }
+  return { values, image: { contentType: photo.type, imageData: bytes.toString("base64") } };
+}
 
-  let photoBytes: Buffer | null = null;
-  if (photo instanceof File && photo.size > 0) {
-    photoBytes = Buffer.from(await photo.arrayBuffer());
-    const photoType = photo.type as "image/jpeg" | "image/png" | "image/webp";
-    if (!hasValidImageSignature(photoType, photoBytes)) {
-      return { ok: false as const, error: "The selected file is not a valid JPEG, PNG or WebP image." };
-    }
-  }
+async function saveListingImage(listingId: string, image: { contentType: string; imageData: string }) {
+  await getDb()
+    .insert(marketplaceListingImages)
+    .values({ listingId, ...image })
+    .onConflictDoUpdate({
+      target: marketplaceListingImages.listingId,
+      set: { ...image, updatedAt: new Date() },
+    });
+  // The version number makes browsers fetch a replaced photo instead of showing the cached one.
+  await getDb()
+    .update(marketplaceListings)
+    .set({ imageUrl: `/api/marketplace/listings/${listingId}/image?v=${Date.now()}` })
+    .where(eq(marketplaceListings.id, listingId));
+}
+
+function refreshMarketplace() {
+  revalidatePath("/portal/marketplace");
+  revalidatePath("/admin/marketplace");
+}
+
+const NOT_ALLOWED = "An active membership is needed to post in the marketplace.";
+
+export async function createMarketplaceListing(_previousState: unknown, formData: FormData) {
+  const identity = await getCurrentAuthor();
+  if (!identity) return { ok: false as const, error: NOT_ALLOWED };
+
+  const form = await readListingForm(formData);
+  if (!form.values) return { ok: false as const, error: form.error };
 
   const [created] = await getDb()
     .insert(marketplaceListings)
-    .values({
-      memberId: identity.memberId,
-      authorUserId: identity.user.id,
-      listingType: parsed.data.listingType,
-      title: parsed.data.title,
-      category: parsed.data.category,
-      priceRm: parsed.data.priceRm,
-      location: parsed.data.location ?? null,
-      description: parsed.data.description,
-      topics: parsed.data.topics ?? "",
-    })
+    .values({ memberId: identity.memberId, authorUserId: identity.user.id, ...form.values })
     .returning();
+  if (form.image) await saveListingImage(created.id, form.image);
 
-  if (photo instanceof File && photo.size > 0 && photoBytes) {
-    await getDb().insert(marketplaceListingImages).values({
-      listingId: created.id,
-      contentType: photo.type,
-      imageData: photoBytes.toString("base64"),
-    });
-    await getDb().update(marketplaceListings)
-      .set({ imageUrl: `/api/marketplace/listings/${created.id}/image` })
-      .where(eq(marketplaceListings.id, created.id));
-  }
-
-  revalidatePath("/portal/marketplace");
-  revalidatePath("/admin/marketplace");
+  refreshMarketplace();
   return { ok: true as const, data: created };
 }
 
-export async function closeMarketplaceListing(listingId: string, _formData: FormData): Promise<void> {
+/** Owners may edit their active or closed listings, never one that staff removed. */
+export async function updateMarketplaceListing(listingId: string, _previousState: unknown, formData: FormData) {
   const identity = await getCurrentAuthor();
-  if (!identity) throw new Error("Your member profile could not be found.");
+  if (!identity) return { ok: false as const, error: NOT_ALLOWED };
+
+  const form = await readListingForm(formData);
+  if (!form.values) return { ok: false as const, error: form.error };
+
+  const [updated] = await getDb()
+    .update(marketplaceListings)
+    .set({ ...form.values, updatedAt: new Date() })
+    .where(and(ownListing(listingId, identity), ne(marketplaceListings.status, "REMOVED")))
+    .returning({ id: marketplaceListings.id });
+  if (!updated) return { ok: false as const, error: "This listing can no longer be edited." };
+  if (form.image) await saveListingImage(updated.id, form.image);
+
+  refreshMarketplace();
+  redirect("/portal/marketplace");
+}
+
+/** Moves the owner's listing between ACTIVE and CLOSED. A REMOVED listing never matches. */
+async function setOwnListingStatus(listingId: string, from: "ACTIVE" | "CLOSED", to: "ACTIVE" | "CLOSED") {
+  const identity = await getCurrentAuthor();
+  if (!identity) throw new Error(NOT_ALLOWED);
 
   await getDb()
     .update(marketplaceListings)
-    .set({ status: "CLOSED", updatedAt: new Date() })
-    .where(and(
-      eq(marketplaceListings.id, listingId),
-      or(
-        eq(marketplaceListings.authorUserId, identity.user.id),
-        identity.memberId
-          ? eq(marketplaceListings.memberId, identity.memberId)
-          : undefined,
-      )!,
-    ));
+    .set({ status: to, updatedAt: new Date() })
+    .where(and(ownListing(listingId, identity), eq(marketplaceListings.status, from)));
 
-  revalidatePath("/portal/marketplace");
-  revalidatePath("/admin/marketplace");
+  refreshMarketplace();
+}
+
+export async function closeMarketplaceListing(listingId: string, _formData: FormData): Promise<void> {
+  await setOwnListingStatus(listingId, "ACTIVE", "CLOSED");
+}
+
+export async function reopenMarketplaceListing(listingId: string, _formData: FormData): Promise<void> {
+  await setOwnListingStatus(listingId, "CLOSED", "ACTIVE");
 }
 
 export async function removeMarketplaceListing(listingId: string, _formData: FormData): Promise<void> {

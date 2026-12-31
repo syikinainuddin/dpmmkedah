@@ -11,7 +11,12 @@ import { ProfilePhotoForm } from "./profile-photo-form";
 export const metadata: Metadata = { title: "Member portal" };
 export const dynamic = "force-dynamic";
 
-export default async function PortalPage() {
+export default async function PortalPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ services?: string }>;
+}) {
+  const { services } = await searchParams;
   const user = await requireUser("/portal");
   const data = await getPortalMemberData(user.id, user.email);
 
@@ -43,6 +48,12 @@ export default async function PortalPage() {
 
       <main className="mx-auto max-w-4xl px-6 py-12">
         <h1 className="font-display text-4xl font-bold tracking-tight text-primary">Member portal</h1>
+        {services === "inactive" && (
+          <p role="alert" className="mt-6 rounded-md border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+            Marketplace, Bulletin and Directory are open to members with an active membership. Please check your
+            status and invoices below, or contact the secretariat.
+          </p>
+        )}
         {!data ? (
           <p role="status" className="mt-6 rounded-md border border-line bg-paper px-5 py-4 text-primary-deep">
             No membership record is linked to this account. Please sign in with the email address on your

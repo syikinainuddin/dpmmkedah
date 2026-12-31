@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, or } from "drizzle-orm";
+import { and, desc, eq, ilike, ne, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { marketplaceListings, marketplaceInquiries } from "@/db/schema-ecosystem";
 
@@ -45,4 +45,19 @@ export async function getListingInquiries(listingId: string) {
     .from(marketplaceInquiries)
     .where(eq(marketplaceInquiries.listingId, listingId))
     .orderBy(desc(marketplaceInquiries.createdAt));
+}
+
+/** The person's own active and closed listings. Staff-removed ones are left out. */
+export async function listOwnMarketplaceListings(userId: string, memberId: string | null) {
+  return getDb()
+    .select()
+    .from(marketplaceListings)
+    .where(and(
+      or(
+        eq(marketplaceListings.authorUserId, userId),
+        memberId ? eq(marketplaceListings.memberId, memberId) : undefined,
+      ),
+      ne(marketplaceListings.status, "REMOVED"),
+    ))
+    .orderBy(desc(marketplaceListings.createdAt));
 }

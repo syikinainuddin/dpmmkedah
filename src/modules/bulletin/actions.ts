@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { bulletinPosts, bulletinComments } from "@/db/schema-ecosystem";
 import { requireUser } from "@/modules/auth/dal";
 import { canPostBulletin } from "./permissions";
+import { getServiceAccess } from "@/modules/portal/access";
 import { createBulletinSchema, createCommentSchema } from "./validation";
 
 export async function createBulletinPost(_previousState: unknown, formData: FormData) {
@@ -44,7 +45,12 @@ export async function createBulletinPost(_previousState: unknown, formData: Form
   return { ok: true as const, data: post };
 }
 
-export async function addBulletinComment(memberId: string, formData: FormData) {
+export async function addBulletinComment(formData: FormData) {
+  const { memberId, allowed } = await getServiceAccess("/portal/buletin");
+  if (!allowed || !memberId) {
+    return { ok: false as const, error: "An active membership is needed to comment." };
+  }
+
   const parsed = createCommentSchema.safeParse({
     postId: formData.get("postId"),
     body: formData.get("body"),

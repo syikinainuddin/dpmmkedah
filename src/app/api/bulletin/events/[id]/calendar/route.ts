@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getServiceAccess } from "@/modules/portal/access";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { bulletinPosts } from "@/db/schema-ecosystem";
@@ -19,6 +20,9 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const { allowed } = await getServiceAccess("/portal/buletin");
+  if (!allowed) return NextResponse.json({ error: "Not allowed" }, { status: 403 });
+
   try {
     const { id } = await params;
     const [post] = await getDb()
@@ -27,7 +31,7 @@ export async function GET(
       .where(eq(bulletinPosts.id, id))
       .limit(1);
 
-    if (!post || post.category !== "ACARA" || !post.eventDate) {
+    if (!post || post.status !== "PUBLISHED" || post.category !== "ACARA" || !post.eventDate) {
       return NextResponse.json({ error: "Calendar event not found" }, { status: 404 });
     }
 
